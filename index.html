@@ -1,0 +1,124 @@
+<title>Кроссворд Манас</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: navy page, white letter cells and white clue card; grid left, clues right, stacked on phones */
+:root{--navy:#0e2a6b;--navy-d:#091d4d;--white:#ffffff;--tint:#d6e0f7;--cur:#9db4ec;--ok:#1d6b3f;--bad:#b3261e;
+--display:'Rubik','Arial Black',Arial,sans-serif;--body:'Rubik',Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--navy);color:var(--white);font-family:var(--body);margin:0;
+padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+header{margin-bottom:24px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;opacity:.8}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(48px,13vw,120px);line-height:.88;letter-spacing:-.04em;margin:10px 0 12px;text-transform:uppercase}
+.sub{max-width:52ch;font-size:15px;line-height:1.5;opacity:.9;margin:0}
+.main{max-width:600px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.gridbox{overflow-x:auto}
+#grid{display:grid;gap:3px;min-width:340px}
+.cell,.void{aspect-ratio:1}
+.cell{position:relative;background:var(--white);border-radius:2px}
+.cell .n{position:absolute;top:1px;left:2px;font-size:clamp(7px,1.4vw,10px);font-weight:700;color:var(--navy);line-height:1;pointer-events:none}
+.cell input{all:unset;box-sizing:border-box;width:100%;height:100%;text-align:center;text-transform:uppercase;font:700 clamp(12px,2.6vw,22px)/1 var(--display);color:var(--navy);cursor:pointer;caret-color:transparent;padding-top:.3em}
+.cell.w{background:var(--tint)}
+.cell.c{background:var(--cur)}
+.cell.ok input{color:var(--ok)}
+.cell.bad{background:#f6d4d1}.cell.bad input{color:var(--bad)}
+.cell input:focus-visible{outline:3px solid var(--navy-d);outline-offset:-3px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+button{font:700 14px var(--body);letter-spacing:.02em;text-transform:uppercase;border:2px solid var(--white);background:transparent;color:var(--white);padding:10px 16px;border-radius:999px;cursor:pointer}
+button.p{background:var(--white);color:var(--navy)}
+button:hover{background:var(--tint);color:var(--navy)}
+button:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+#prog{margin-left:auto;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.clues{background:var(--white);color:var(--navy);border-radius:14px;padding:22px;display:grid;gap:22px}
+.now{background:var(--navy);color:var(--white);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.35;min-height:3.4em}
+.now b{font-weight:900;margin-right:6px}
+h2{font:900 15px var(--display);letter-spacing:.1em;text-transform:uppercase;margin:0 0 8px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+li{display:grid;grid-template-columns:2.2em 1fr;gap:4px;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1.35}
+li b{font-weight:900;font-variant-numeric:tabular-nums}
+li:hover{background:var(--tint)}
+li.a{background:var(--cur)}
+li.done{opacity:.45;text-decoration:line-through}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:560px){.cols{grid-template-columns:minmax(0,1fr)}}
+.win{display:none;background:var(--white);color:var(--navy);border-radius:10px;padding:12px 14px;font-weight:700;margin-top:18px}
+.win.on{display:block}
+</style>
+<div class="wrap">
+<header>
+<div class="kicker">Кроссворд по сюжету эпоса</div>
+<h1>Манас</h1>
+</header>
+<div class="main">
+<section>
+<div class="gridbox"><div id="grid" role="application" aria-label="Сетка кроссворда"></div></div>
+<div class="tools">
+<button class="p" id="check">Проверить</button>
+<button id="reset">Сначала</button>
+<span id="prog"></span>
+</div>
+<div class="win" id="win">Кроссворд решён. Молодец!</div>
+</section>
+</div>
+</div>
+<script>
+const DATA={"w": 16, "h": 15, "e": [{"a": "ИССЫККУЛЬ", "x": 7, "y": 13, "d": "A", "c": "Озеро, которым Манас восхитился, вернувшись в Ала-Тоо"}, {"a": "АЛООКЕ", "x": 12, "y": 9, "d": "D", "c": "Хан, 46 лет угнетавший Алай и Андижан"}, {"a": "ТУЛПАР", "x": 8, "y": 9, "d": "A", "c": "Быстроногий боевой конь батыра"}, {"a": "АЙМАНБОЗ", "x": 6, "y": 11, "d": "A", "c": "Конь, на котором Манас поскакал к Кошою"}, {"a": "АНДИЖАН", "x": 6, "y": 6, "d": "D", "c": "Край, освобождённый от власти Алооке"}, {"a": "АКБАЛТА", "x": 0, "y": 6, "d": "A", "c": "Мудрый старец, посоветовавший Манасу вернуться на Ала-Тоо"}, {"a": "АЛТАЙ", "x": 3, "y": 3, "d": "D", "c": "Земля, откуда кыргызы двинулись в Ала-Тоо"}, {"a": "ЗНАМЯ", "x": 0, "y": 4, "d": "D", "c": "Красное … Манаса, которое он поклялся водрузить"}, {"a": "ТАЛАС", "x": 2, "y": 3, "d": "A", "c": "Долина, где Манас обосновался и сел на ханский трон"}, {"a": "ЭПОС", "x": 6, "y": 0, "d": "D", "c": "Жанр, к которому относится «Манас»"}, {"a": "ПОХОД", "x": 6, "y": 1, "d": "A", "c": "Движение войска Манаса из Алтая к Ала-Тоо"}, {"a": "КОКЧО", "x": 9, "y": 0, "d": "D", "c": "Казахский батыр, поддержавший Манаса на совете"}, {"a": "ШООРУК", "x": 7, "y": 4, "d": "A", "c": "Хан из Памира, побеждённый Манасом"}, {"a": "АККУЛА", "x": 9, "y": 6, "d": "D", "c": "Конь, которого Манас выменял на пшеницу в Боз-Талаа"}, {"a": "ЧУБАК", "x": 11, "y": 3, "d": "D", "c": "Вместе с Бакаем уговорил Манаса вернуться в Талас"}, {"a": "МАНАС", "x": 8, "y": 6, "d": "A", "c": "Герой эпоса, ставший ханом совсем молодым"}]};
+const W=DATA.w,H=DATA.h,E=DATA.e;
+const cells={};
+E.forEach((e,i)=>{e.i=i;for(let k=0;k<e.a.length;k++){const x=e.x+(e.d==='A'?k:0),y=e.y+(e.d==='D'?k:0);const key=x+','+y;(cells[key]=cells[key]||{x,y,l:e.a[k],ent:{}}).ent[e.d]=e}});
+let num=0;const starts={};
+Object.values(cells).sort((a,b)=>a.y-b.y||a.x-b.x).forEach(c=>{
+ const s=E.filter(e=>e.x===c.x&&e.y===c.y);
+ if(s.length){c.n=++num;s.forEach(e=>e.n=c.n)}});
+const gridEl=document.getElementById('grid');
+gridEl.style.gridTemplateColumns='repeat('+W+',minmax(0,1fr))';
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+ const c=cells[x+','+y];
+ if(!c){const v=document.createElement('div');v.className='void';gridEl.appendChild(v);continue}
+ const d=document.createElement('div');d.className='cell';
+ if(c.n){const s=document.createElement('span');s.className='n';s.textContent=c.n;d.appendChild(s)}
+ const inp=document.createElement('input');inp.maxLength=2;inp.autocomplete='off';inp.setAttribute('autocapitalize','characters');inp.spellcheck=false;
+ inp.setAttribute('aria-label','Клетка '+(x+1)+','+(y+1));
+ d.appendChild(inp);gridEl.appendChild(d);c.el=d;c.inp=inp;
+ inp.addEventListener('focus',()=>select(c,false));
+ inp.addEventListener('mousedown',()=>{if(cur===c)toggle=true});
+ inp.addEventListener('click',()=>{if(toggle){toggle=false;if(c.ent.A&&c.ent.D){dir=dir==='A'?'D':'A';paint()}}});
+ inp.addEventListener('input',()=>{
+  const m=(inp.value.toUpperCase().replace(/Ё/g,'Е').match(/[А-Я]/g)||[]);
+  inp.value=m.length?m[m.length-1]:'';clearMarks();
+  if(inp.value){step(c,1)}update()});
+ inp.addEventListener('keydown',ev=>{
+  const k=ev.key;
+  if(k==='Backspace'){ev.preventDefault();clearMarks();if(inp.value){inp.value=''}else{step(c,-1);if(cur.inp.value)cur.inp.value=''}update()}
+  else if(k==='ArrowRight'||k==='ArrowLeft'||k==='ArrowDown'||k==='ArrowUp'){ev.preventDefault();
+   const dx=k==='ArrowRight'?1:k==='ArrowLeft'?-1:0,dy=k==='ArrowDown'?1:k==='ArrowUp'?-1:0;
+   const want=dx?'A':'D';let nx=c.x,ny=c.y;
+   for(let t=0;t<W+H;t++){nx+=dx;ny+=dy;const n=cells[nx+','+ny];if(n){dir=n.ent[want]?want:dir;n.inp.focus();return}}}
+  else if(k===' '||k==='Tab'&&false){ev.preventDefault();if(c.ent.A&&c.ent.D){dir=dir==='A'?'D':'A';paint()}}
+ });
+}
+let cur=null,dir='A',toggle=false;
+function word(c){return c.ent[dir]||c.ent[dir==='A'?'D':'A']}
+function select(c,f){cur=c;if(!c.ent[dir])dir=dir==='A'?'D':'A';paint();if(f)c.inp.focus()}
+function cellsOf(e){const r=[];for(let k=0;k<e.a.length;k++)r.push(cells[(e.x+(e.d==='A'?k:0))+','+(e.y+(e.d==='D'?k:0))]);return r}
+function step(c,s){const e=word(c);const l=cellsOf(e);const i=l.indexOf(c)+s;if(i>=0&&i<l.length){dir=e.d;l[i].inp.focus()}}
+function paint(){
+ Object.values(cells).forEach(c=>c.el.classList.remove('w','c'));
+ if(!cur)return;const e=word(cur);dir=e.d;
+ cellsOf(e).forEach(c=>c.el.classList.add('w'));cur.el.classList.add('c');
+}
+function clearMarks(){Object.values(cells).forEach(c=>c.el.classList.remove('ok','bad'))}
+function update(){
+ let filled=0,right=0,total=0;
+ Object.values(cells).forEach(c=>{total++;if(c.inp.value){filled++;if(c.inp.value===c.l)right++}});
+ document.getElementById('prog').textContent=filled+' / '+total;
+ document.getElementById('win').classList.toggle('on',right===total);
+}
+document.getElementById('check').onclick=()=>{Object.values(cells).forEach(c=>{c.el.classList.remove('ok','bad');if(c.inp.value)c.el.classList.add(c.inp.value===c.l?'ok':'bad')})};
+document.getElementById('reset').onclick=()=>{clearMarks();Object.values(cells).forEach(c=>c.inp.value='');update()};
+update();
+const first=E.slice().sort((a,b)=>a.n-b.n)[0];cur=cells[first.x+','+first.y];dir=first.d;paint();
+</script>
