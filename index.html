@@ -14,6 +14,7 @@ header{margin-bottom:24px}
 h1{font-family:var(--display);font-weight:900;font-size:clamp(48px,13vw,120px);line-height:.88;letter-spacing:-.04em;margin:10px 0 12px;text-transform:uppercase}
 .sub{max-width:52ch;font-size:15px;line-height:1.5;opacity:.9;margin:0}
 .main{max-width:600px}
+.now{margin-bottom:14px}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
 .gridbox{overflow-x:auto}
 #grid{display:grid;gap:3px;min-width:340px}
@@ -54,6 +55,7 @@ li.done{opacity:.45;text-decoration:line-through}
 </header>
 <div class="main">
 <section>
+<div class="now" id="now">Нажми на клетку, чтобы увидеть вопрос</div>
 <div class="gridbox"><div id="grid" role="application" aria-label="Сетка кроссворда"></div></div>
 <div class="tools">
 <button class="p" id="check">Проверить</button>
@@ -89,10 +91,10 @@ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
  inp.addEventListener('input',()=>{
   const m=(inp.value.toUpperCase().replace(/Ё/g,'Е').match(/[А-Я]/g)||[]);
   inp.value=m.length?m[m.length-1]:'';clearMarks();
-  if(inp.value){step(c,1)}update()});
+  if(inp.value){step(c,1)}update();markDone()});
  inp.addEventListener('keydown',ev=>{
   const k=ev.key;
-  if(k==='Backspace'){ev.preventDefault();clearMarks();if(inp.value){inp.value=''}else{step(c,-1);if(cur.inp.value)cur.inp.value=''}update()}
+  if(k==='Backspace'){ev.preventDefault();clearMarks();if(inp.value){inp.value=''}else{step(c,-1);if(cur.inp.value)cur.inp.value=''}update();markDone()}
   else if(k==='ArrowRight'||k==='ArrowLeft'||k==='ArrowDown'||k==='ArrowUp'){ev.preventDefault();
    const dx=k==='ArrowRight'?1:k==='ArrowLeft'?-1:0,dy=k==='ArrowDown'?1:k==='ArrowUp'?-1:0;
    const want=dx?'A':'D';let nx=c.x,ny=c.y;
@@ -109,7 +111,9 @@ function paint(){
  Object.values(cells).forEach(c=>c.el.classList.remove('w','c'));
  if(!cur)return;const e=word(cur);dir=e.d;
  cellsOf(e).forEach(c=>c.el.classList.add('w'));cur.el.classList.add('c');
+ document.getElementById('now').innerHTML='<b>'+e.n+(e.d==='A'?' →':' ↓')+'</b>'+e.c+' <span style="opacity:.7">('+e.a.length+' букв)</span>';
 }
+function markDone(){}
 function clearMarks(){Object.values(cells).forEach(c=>c.el.classList.remove('ok','bad'))}
 function update(){
  let filled=0,right=0,total=0;
@@ -118,7 +122,7 @@ function update(){
  document.getElementById('win').classList.toggle('on',right===total);
 }
 document.getElementById('check').onclick=()=>{Object.values(cells).forEach(c=>{c.el.classList.remove('ok','bad');if(c.inp.value)c.el.classList.add(c.inp.value===c.l?'ok':'bad')})};
-document.getElementById('reset').onclick=()=>{clearMarks();Object.values(cells).forEach(c=>c.inp.value='');update()};
+document.getElementById('reset').onclick=()=>{clearMarks();Object.values(cells).forEach(c=>c.inp.value='');update();markDone()};
 update();
 const first=E.slice().sort((a,b)=>a.n-b.n)[0];cur=cells[first.x+','+first.y];dir=first.d;paint();
 </script>
